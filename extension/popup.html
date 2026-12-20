@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Save to Spotify local files</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main>
+    <header>
+      <div class="video-title" id="video-title">Loading</div>
+      <div class="channel" id="channel"></div>
+    </header>
+
+    <p class="message" id="message" hidden></p>
+
+    <div id="editor">
+      <label class="name-row" id="name-row">
+        <span class="label">Name</span>
+        <input id="name" type="text" spellcheck="false" autocomplete="off">
+      </label>
+
+      <div class="split-preview" id="split-preview" hidden>
+        <div class="label" id="split-count"></div>
+        <ol id="split-list"></ol>
+      </div>
+
+      <div class="slider" id="slider-row">
+        <div class="track" id="track">
+          <div class="segments" id="segments"></div>
+          <div class="selection" id="selection"></div>
+          <div class="ticks" id="ticks"></div>
+          <div class="handle" id="handle-start" role="slider" tabindex="0" aria-label="Start"></div>
+          <div class="handle" id="handle-end" role="slider" tabindex="0" aria-label="End"></div>
+        </div>
+      </div>
+
+      <div class="times" id="times-row">
+        <input id="start" class="time" type="text" autocomplete="off" aria-label="Start time">
+        <span class="range-info" id="range-info"></span>
+        <input id="end" class="time" type="text" autocomplete="off" aria-label="End time">
+      </div>
+
+      <label class="check" id="split-row" hidden>
+        <input type="checkbox" id="split">
+        <span>Split into chapters</span>
+      </label>
+    </div>
+
+    <footer>
+      <span class="status" id="status"></span>
+      <button id="save" type="button">Save</button>
+    </footer>
+  </main>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>
