@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>YT to Spotify Local settings</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <main>
+    <h1>YT to Spotify Local</h1>
+
+    <section class="card">
+      <h2>Helper</h2>
+      <p id="helper-status" class="helper">Checking the helper.</p>
+    </section>
+
+    <section class="card">
+      <h2>General</h2>
+
+      <label class="field">
+        <span class="name">Save folder</span>
+        <input id="saveFolder" type="text" spellcheck="false">
+        <small>Songs get saved here. A ~ at the start means your home folder.</small>
+      </label>
+
+      <label class="toggle">
+        <input id="copyToInbox" type="checkbox">
+        <span><span class="name">Copy songs to the phone inbox</span>
+        <small>A Shortcut on your iPhone moves them into Spotify when you open it. The README has the setup.</small></span>
+      </label>
+
+      <label class="field indent" id="inbox-field">
+        <span class="name">Phone inbox folder</span>
+        <input id="inboxFolder" type="text" spellcheck="false">
+      </label>
+
+      <label class="toggle">
+        <input id="startOnCurrentChapter" type="checkbox">
+        <span><span class="name">Start on the chapter that's playing</span>
+        <small>When you use the shortcut on a video with chapters.</small></span>
+      </label>
+
+      <label class="toggle">
+        <input id="snapToChapters" type="checkbox">
+        <span><span class="name">Snap the slider to chapter marks</span>
+        <small>Hold Option while dragging to skip the snap for that drag.</small></span>
+      </label>
+
+      <label class="toggle">
+        <input id="splitByDefault" type="checkbox">
+        <span><span class="name">Split into chapters by default</span></span>
+      </label>
+
+      <label class="toggle">
+        <input id="includePartialChapters" type="checkbox">
+        <span><span class="name">Include chapters the range only partly covers</span>
+        <small>They get trimmed to the range when splitting.</small></span>
+      </label>
+
+      <label class="toggle">
+        <input id="skipPopup" type="checkbox">
+        <span><span class="name">Save right away without the popup</span>
+        <small>For the shortcut and the right click menu. Clicking the toolbar icon still opens the popup.</small></span>
+      </label>
+
+      <div class="field">
+        <span class="name">Keyboard shortcut</span>
+        <div class="row">
+          <kbd id="shortcut">Not set</kbd>
+          <button id="change-shortcut" type="button">Change</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Popup</h2>
+      <p class="hint">Pick which controls show up in the popup. A hidden control uses its setting from General.</p>
+      <label class="toggle"><input id="show-name" type="checkbox"><span><span class="name">Name field</span></span></label>
+      <label class="toggle"><input id="show-slider" type="checkbox"><span><span class="name">Slider</span></span></label>
+      <label class="toggle"><input id="show-times" type="checkbox"><span><span class="name">Start and end times</span></span></label>
+      <label class="toggle"><input id="show-split" type="checkbox"><span><span class="name">Split into chapters checkbox</span></span></label>
+    </section>
+
+    <p class="saved" id="saved">Saved.</p>
+  </main>
+  <script type="module" src="options.js"></script>
+</body>
+</html>

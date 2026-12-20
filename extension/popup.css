@@ -29,7 +29,10 @@ body.window { width: auto; }
 main { padding: 14px 16px 12px; display: flex; flex-direction: column; gap: 12px; }
 [hidden] { display: none !important; }
 
-header { min-width: 0; }
+header { display: flex; align-items: flex-start; gap: 10px; }
+.heading { flex: 1; min-width: 0; }
+button.link { padding: 2px 0; background: none; color: var(--muted); font-weight: 500; font-size: 12px; }
+button.link:hover { color: var(--fg); }
 .video-title { font-weight: 600; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .channel { color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 

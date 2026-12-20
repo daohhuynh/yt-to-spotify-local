@@ -375,6 +375,7 @@ function wireEvents() {
     render();
   });
   el.save.addEventListener("click", save);
+  $("open-settings").addEventListener("click", () => chrome.runtime.openOptionsPage());
 
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Enter" || e.isComposing || e.keyCode === 229) return;
