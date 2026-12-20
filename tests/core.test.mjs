@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   DEFAULT_SETTINGS, buildJob, chapterAt, chapterMarks, chaptersInRange, defaultName,
-  defaultSelection, formatTime, jobKey, mergeSettings, parseTime, snapTime, splitName, videoIdFromUrl,
+  defaultSelection, formatTime, jobKey, mergeSettings, parseTime, snapTime, splitName, suggestedName, videoIdFromUrl,
 } from "../extension/lib/core.js";
 
 const chapters = [
@@ -65,16 +65,20 @@ test("names split into artist and title", () => {
 
 test("default selection follows the playing chapter", () => {
   const s = DEFAULT_SETTINGS;
-  assert.deepEqual(defaultSelection(info, s, 200), { start: 102, end: 360, split: false });
-  assert.deepEqual(defaultSelection(info, s, null), { start: 0, end: 654, split: false });
-  assert.deepEqual(defaultSelection(info, { ...s, startOnCurrentChapter: false }, 200), { start: 0, end: 654, split: false });
-  assert.equal(defaultSelection(info, { ...s, splitByDefault: true }, null).split, true);
+  assert.deepEqual(defaultSelection(info, s, 200), { start: 102, end: 360, split: true });
+  assert.deepEqual(defaultSelection(info, s, null), { start: 0, end: 654, split: true });
+  assert.deepEqual(defaultSelection(info, { ...s, startOnCurrentChapter: false }, 200), { start: 0, end: 654, split: true });
+  assert.equal(defaultSelection(info, { ...s, splitByDefault: false }, null).split, false);
+  assert.equal(defaultSelection({ ...info, chapters: [] }, s, null).split, false);
 });
 
 test("jobs for a single range and for splitting", () => {
   const single = buildJob({ info, settings: DEFAULT_SETTINGS, start: 102, end: 360, name: "Kanon Wakeshima - Tsukinami", split: false });
   assert.equal(single.url, "https://www.youtube.com/watch?v=ybbkIGVyS4E");
-  assert.deepEqual(single.outputs, [{ start: 102, end: 360, artist: "Kanon Wakeshima", title: "Tsukinami", filename: "Kanon Wakeshima - Tsukinami" }]);
+  assert.deepEqual(single.outputs, [{ start: 102, end: 360, artist: "Kanon Wakeshima", title: "Tsukinami", album: "First love kinda vibes", track: 2, filename: "Kanon Wakeshima - Tsukinami" }]);
+
+  const plain = buildJob({ info, settings: DEFAULT_SETTINGS, start: 30, end: 90, name: "Clip", split: false });
+  assert.deepEqual(plain.outputs, [{ start: 30, end: 90, artist: "YukiV4554", title: "Clip", filename: "Clip" }]);
   assert.equal(single.inboxFolder, DEFAULT_SETTINGS.inboxFolder);
 
   const split = buildJob({ info, settings: { ...DEFAULT_SETTINGS, copyToInbox: false }, start: 0, end: 654, name: "", split: true });
@@ -90,4 +94,14 @@ test("saved settings merge over the defaults", () => {
   assert.equal(s.skipPopup, true);
   assert.equal(s.show.slider, false);
   assert.equal(s.show.name, true);
+});
+
+test("splitting with one chapter in range saves just that chapter under the typed name", () => {
+  // 1:00 to 6:30 fully covers only chapter 2.
+  assert.equal(suggestedName(info, DEFAULT_SETTINGS, 60, 390, true), "Kanon Wakeshima - Tsukinami");
+  assert.equal(suggestedName(info, DEFAULT_SETTINGS, 60, 390, false), "First love kinda vibes");
+  const job = buildJob({ info, settings: DEFAULT_SETTINGS, start: 60, end: 390, name: "My Edit", split: true });
+  assert.deepEqual(job.outputs, [{ start: 102, end: 360, artist: "YukiV4554", title: "My Edit", album: "First love kinda vibes", track: 2, filename: "My Edit" }]);
+  const none = buildJob({ info, settings: DEFAULT_SETTINGS, start: 110, end: 300, name: "", split: true });
+  assert.equal(none.outputs.length, 0);
 });

@@ -7,7 +7,7 @@ export const DEFAULT_SETTINGS = {
   inboxFolder: "~/Library/Mobile Documents/com~apple~CloudDocs/spotify-inbox",
   startOnCurrentChapter: true,
   snapToChapters: true,
-  splitByDefault: false,
+  splitByDefault: true,
   includePartialChapters: false,
   skipPopup: false,
   show: { name: true, slider: true, times: true, split: true },
@@ -145,6 +145,16 @@ export function defaultName(info, start, end) {
   return i >= 0 ? info.chapters[i].title : videoName(info);
 }
 
+// The name to fill in. With splitting on and exactly one chapter in the
+// range, that chapter's title, since that's the only song getting saved.
+export function suggestedName(info, settings, start, end, split) {
+  if (split && info.chapters.length) {
+    const picks = chaptersInRange(info.chapters, start, end, settings.includePartialChapters);
+    if (picks.length === 1) return picks[0].title;
+  }
+  return defaultName(info, start, end);
+}
+
 // Where the range starts when the popup opens, or when saving without it.
 export function defaultSelection(info, settings, currentTime) {
   const chapters = info.chapters || [];
@@ -160,9 +170,13 @@ export function defaultSelection(info, settings, currentTime) {
 // Turns what's picked in the popup into a job for the helper.
 export function buildJob({ info, settings, start, end, name, split }) {
   const artist = cleanChannel(info.artist || info.channel);
+  const chapters = info.chapters || [];
+  const picks = split && chapters.length
+    ? chaptersInRange(chapters, start, end, settings.includePartialChapters)
+    : null;
   let outputs;
-  if (split && info.chapters.length) {
-    outputs = chaptersInRange(info.chapters, start, end, settings.includePartialChapters).map((c) => ({
+  if (picks && picks.length !== 1) {
+    outputs = picks.map((c) => ({
       start: c.start,
       end: c.end,
       ...splitName(c.title, artist),
@@ -171,8 +185,15 @@ export function buildJob({ info, settings, start, end, name, split }) {
       filename: c.title,
     }));
   } else {
-    const n = (name || "").trim() || defaultName(info, start, end);
-    outputs = [{ start, end, ...splitName(n, artist), filename: n }];
+    // One song. If it's exactly one chapter, tag it like the split files so it
+    // groups with the rest of the video in Spotify.
+    const one = picks ? picks[0] : null;
+    const s = one ? one.start : start;
+    const e = one ? one.end : end;
+    const n = (name || "").trim() || suggestedName(info, settings, start, end, split);
+    const i = one ? one.number - 1 : matchingChapter(chapters, s, e);
+    const tags = i >= 0 ? { album: info.title, track: i + 1 } : {};
+    outputs = [{ start: s, end: e, ...splitName(n, artist), ...tags, filename: n }];
   }
   const label =
     outputs.length === 1 ? outputs[0].filename : `${outputs.length} songs from ${info.title}`;

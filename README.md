@@ -39,7 +39,7 @@ Press a shortcut on a YouTube video, or right click a YouTube link. Pick the par
 
 Press ⌥⇧S on a YouTube video, or right click any YouTube link and pick Save to Spotify local files. You can also click the toolbar icon.
 
-In the popup, drag the handles or type start and end times to pick the part you want. On videos with chapters, the handles snap to the chapter marks, and clicking inside a chapter selects it. Hold Option while dragging to skip the snap. The Split into chapters checkbox saves every chapter in the range as its own song, tagged like an album.
+In the popup, drag the handles or type start and end times to pick the part you want. On videos with chapters, the handles snap to the chapter marks, and clicking inside a chapter selects it. Hold Option while dragging to skip the snap. The Split into chapters checkbox saves every chapter in the range as its own song, tagged like an album. It's on by default. Turn it off for mixes where the songs blend into each other.
 
 Press Enter to save. The badge on the toolbar icon shows progress, and a notification shows up when it's done. Click the notification to see the file in Finder.
 

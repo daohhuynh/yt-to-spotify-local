@@ -1,6 +1,6 @@
 import {
-  buildJob, canonicalUrl, chapterAt, chapterMarks, chaptersInRange, cleanChannel, defaultName,
-  defaultSelection, formatTime, matchingChapter, parseTime, snapTime, videoIdFromUrl,
+  buildJob, canonicalUrl, chapterAt, chapterMarks, chaptersInRange, cleanChannel,
+  defaultSelection, suggestedName, formatTime, matchingChapter, parseTime, snapTime, videoIdFromUrl,
 } from "./lib/core.js";
 import { getSettings } from "./lib/settings.js";
 import { getInfo } from "./lib/native.js";
@@ -114,7 +114,7 @@ function applyInfo(info) {
     state.start = Math.min(state.start, state.end - MIN_GAP);
   }
   if (!state.touched.split) state.split = sel.split;
-  if (!state.touched.name) state.name = defaultName(info, state.start, state.end);
+  if (!state.touched.name) state.name = suggestedName(info, state.settings, state.start, state.end, state.split);
   el.splitRow.hidden = !(state.settings.show.split && state.chapters.length);
 
   setStatus("");
@@ -174,11 +174,15 @@ function render() {
   if (document.activeElement !== el.name) el.name.value = state.name;
   el.split.checked = state.split;
 
-  const splitting = state.split && state.chapters.length > 0;
-  el.nameRow.hidden = splitting || !state.settings.show.name;
-  el.splitPreview.hidden = !splitting;
-  if (splitting) {
-    const picks = chaptersInRange(state.chapters, state.start, state.end, state.settings.includePartialChapters);
+  // Splitting with exactly one chapter in range is just one song, so keep the
+  // name field instead of a one item list.
+  const picks = state.split && state.chapters.length
+    ? chaptersInRange(state.chapters, state.start, state.end, state.settings.includePartialChapters)
+    : null;
+  const listing = picks !== null && picks.length !== 1;
+  el.nameRow.hidden = listing || !state.settings.show.name;
+  el.splitPreview.hidden = !listing;
+  if (listing) {
     el.splitCount.textContent = picks.length
       ? `${picks.length} ${picks.length === 1 ? "song" : "songs"}`
       : "No full chapters in this range";
@@ -233,8 +237,13 @@ function setRange(start, end) {
   state.start = start;
   state.end = end;
   state.touched.range = true;
-  if (!state.touched.name && state.info) state.name = defaultName(state.info, start, end);
+  refreshName();
   render();
+}
+
+function refreshName() {
+  if (state.touched.name || !state.info) return;
+  state.name = suggestedName(state.info, state.settings, state.start, state.end, state.split);
 }
 
 function timeAtX(clientX) {
@@ -372,6 +381,7 @@ function wireEvents() {
   el.split.addEventListener("change", () => {
     state.split = el.split.checked;
     state.touched.split = true;
+    refreshName();
     render();
   });
   el.save.addEventListener("click", save);

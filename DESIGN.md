@@ -76,7 +76,11 @@ With the checkbox on, every chapter fully inside the range gets saved as its own
 
 While splitting, the name field turns into a preview of the files that will be saved, like `4 files, Song A, Song B, ...`.
 
-Split files get the video title as their album and track numbers in chapter order, so Spotify groups them together like an album.
+Split files get the video title as their album and track numbers in chapter order, so Spotify groups them together like an album. Saving exactly one chapter tags it the same way, split or not.
+
+When only one chapter fits in the range, the popup keeps the name field so you can still rename it.
+
+Splitting is on by default. Using the shortcut already narrows the range to the chapter that's playing, so splitting only changes things when the range covers several chapters, which is usually when you want separate songs. The exception is continuous mixes where songs blend into each other, since splitting cuts the transitions.
 
 The audio gets downloaded once, and ffmpeg cuts each chapter out of it.
 
@@ -90,7 +94,7 @@ The settings page has two sections.
 - Copy to the phone inbox, on by default
 - Start on the current chapter, on by default
 - Snap to chapter marks, on by default
-- Split into chapters by default, off by default
+- Split into chapters by default, on by default
 - Include partial chapters when splitting, off by default
 - Skip the popup and save right away, off by default
 

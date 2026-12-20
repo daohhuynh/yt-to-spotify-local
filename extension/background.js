@@ -1,4 +1,4 @@
-import { buildJob, canonicalUrl, defaultName, defaultSelection, jobKey, videoIdFromUrl } from "./lib/core.js";
+import { buildJob, canonicalUrl, defaultSelection, jobKey, videoIdFromUrl } from "./lib/core.js";
 import { getSettings } from "./lib/settings.js";
 import { HOST, friendlyError, getInfo, nativeRequest } from "./lib/native.js";
 import { readPlayer } from "./lib/page.js";
@@ -77,7 +77,7 @@ async function quickSave(target, settings) {
     const info = await getInfo(target.url);
     const player = target.fromLink ? null : await readPlayer(target.tabId, target.id);
     const sel = defaultSelection(info, settings, player?.time ?? null);
-    enqueue(buildJob({ info, settings, ...sel, name: defaultName(info, sel.start, sel.end) }));
+    enqueue(buildJob({ info, settings, ...sel }));
   } catch (e) {
     notify("Couldn't save that video", friendlyError(e.message));
   } finally {
