@@ -27,20 +27,24 @@ The download keeps going if you click away from the popup. The extension's backg
 
 ## The download
 
-The helper runs about the same command people type by hand, with a few additions.
+The helper downloads the original audio and the thumbnail with yt-dlp, then uses ffmpeg to cut out each part you picked and convert it to mp3.
 
 ```
-yt-dlp -x --audio-format mp3 --audio-quality 0 \
-  --no-playlist --embed-metadata --embed-thumbnail \
-  --download-sections "*START-END" \
-  -P "<save folder>" -o "<name>.%(ext)s" "<url>"
+yt-dlp -f bestaudio/best --no-playlist \
+  --write-thumbnail --convert-thumbnails jpg \
+  -o "audio.%(ext)s" -o "thumbnail:cover.%(ext)s" "<url>"
+
+ffmpeg -ss <start> -i audio.webm -i cover.jpg -t <length> \
+  -map 0:a:0 -c:a libmp3lame -q:a 0 \
+  -map 1:v:0 -c:v mjpeg -vf "crop=w='min(iw,ih)':h='min(iw,ih)'" -disposition:v:0 attached_pic \
+  -id3v2_version 3 -metadata title=... -metadata artist=... "<name>.mp3"
 ```
 
 `--no-playlist` stops a link with `&list=` in it from downloading the whole playlist.
 
-`--embed-metadata` and `--embed-thumbnail` give the file a title and cover art so it looks right in Spotify.
+The first version used yt-dlp's `--download-sections` to fetch only the part you picked. That streams through ffmpeg, and YouTube throttled it so hard that a five minute section took longer than five minutes, and sometimes stalled completely. Grabbing the whole audio file takes around 10 seconds for a 26 minute video, and cutting it locally is exact.
 
-`--download-sections` downloads only the part you picked, so grabbing one song out of an hour long mix takes a few seconds.
+The thumbnail gets cropped to a centered square since Spotify shows square art.
 
 The file name and tags come from the name field. A name like `Artist - Song` gets split into artist and title tags. Any other name becomes the title, and the channel name becomes the artist.
 
@@ -60,6 +64,8 @@ The slider handles snap to chapter marks when you drag them close to one. Holdin
 
 The range starts as the full video. When you use the shortcut on a video with chapters, it starts on the chapter that's playing. That can be turned off in settings.
 
+Clicking inside a chapter on the slider selects that chapter.
+
 Right clicking a YouTube link opens the same popup for that link, starting on the full video.
 
 Chapters come from `yt-dlp -J`, which takes a second or two. The slider shows up right away and the chapter marks fill in once they load.
@@ -72,7 +78,7 @@ While splitting, the name field turns into a preview of the files that will be s
 
 Split files get the video title as their album and track numbers in chapter order, so Spotify groups them together like an album.
 
-`yt-dlp` handles this in one run with one `--download-sections` flag per chapter.
+The audio gets downloaded once, and ffmpeg cuts each chapter out of it.
 
 ## Settings
 
@@ -98,25 +104,11 @@ The keyboard shortcut gets set at `chrome://extensions/shortcuts`.
 
 Spotify on iPhone only plays local files that are in the Spotify folder under On My iPhone in the Files app. The extension copies each song into an iCloud Drive folder called `spotify-inbox`, and a Shortcut on the phone moves them into the Spotify folder.
 
-Setting it up on the phone goes like this.
-
-1. Turn on local audio files in Spotify's settings.
-2. In the Shortcuts app, make a new shortcut with these actions.
-   - Get Contents of Folder, set to iCloud Drive/spotify-inbox
-   - Repeat with Each, using the folder contents
-   - Inside the repeat, Save File with Repeat Item as the input. Turn Ask Where to Save off and set the folder to On My iPhone/Spotify. Turn Overwrite If File Exists on too.
-   - Inside the repeat after that, Delete Files with Repeat Item as the input. Turn Confirm Before Deleting off. Shortcuts hooks this up to Saved File by default, which deletes the copy you just saved into Spotify, so make sure it says Repeat Item.
-3. Run it once by hand. When it asks for permission to save into the Spotify folder, pick Always Allow.
-4. In the Settings app, go to Apps, then Shortcuts, then Advanced, and turn on Allow Deleting Without Confirmation. Without this the shortcut asks before every delete.
-5. In the Automation tab of Shortcuts, add an automation for when Spotify is opened. On recent iOS versions this opens like a regular shortcut with an Automation switch at the top, which needs to be on. Add a Run Shortcut action to it and pick the shortcut from before.
-
-The shortcut only deletes a song from the inbox after saving it worked. If a save fails, the shortcut stops there and the song stays in the inbox for next time.
-
-In testing, songs that got moved in as Spotify opened showed up in Local Files right away.
-
-If you just turned on iCloud Drive on your Mac, its first sync can stall for a while, and nothing uploads until it finishes. After that, new files usually show up on the phone within a few seconds.
+The setup steps are in the [README](README.md#getting-songs-onto-your-iphone).
 
 ## Build order
+
+All four steps are built.
 
 1. The helper and a plain download. The shortcut saves the whole video to the save folder and the iCloud inbox.
 2. The popup, minus the chapter features.
