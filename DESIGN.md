@@ -105,12 +105,16 @@ Setting it up on the phone goes like this.
    - Get Contents of Folder, set to iCloud Drive/spotify-inbox
    - Repeat with Each, using the folder contents
    - Inside the repeat, Save File with Repeat Item as the input. Turn Ask Where to Save off and set the folder to On My iPhone/Spotify. Turn Overwrite If File Exists on too.
-   - Inside the repeat after that, Delete Files with Repeat Item as the input. Turn Confirm Before Deleting off.
+   - Inside the repeat after that, Delete Files with Repeat Item as the input. Turn Confirm Before Deleting off. Shortcuts hooks this up to Saved File by default, which deletes the copy you just saved into Spotify, so make sure it says Repeat Item.
 3. Run it once by hand. When it asks for permission to save into the Spotify folder, pick Always Allow.
 4. In the Settings app, go to Apps, then Shortcuts, then Advanced, and turn on Allow Deleting Without Confirmation. Without this the shortcut asks before every delete.
-5. In the Automation tab of Shortcuts, add an automation for when Spotify is opened. Set it to run the shortcut immediately.
+5. In the Automation tab of Shortcuts, add an automation for when Spotify is opened. On recent iOS versions this opens like a regular shortcut with an Automation switch at the top, which needs to be on. Add a Run Shortcut action to it and pick the shortcut from before.
 
 The shortcut only deletes a song from the inbox after saving it worked. If a save fails, the shortcut stops there and the song stays in the inbox for next time.
+
+In testing, songs that got moved in as Spotify opened showed up in Local Files right away.
+
+If you just turned on iCloud Drive on your Mac, its first sync can stall for a while, and nothing uploads until it finishes. After that, new files usually show up on the phone within a few seconds.
 
 ## Build order
 
@@ -121,7 +125,6 @@ The shortcut only deletes a song from the inbox after saving it worked. If a sav
 
 ## Open questions
 
-- Spotify might not notice songs that land right as it opens. If that happens, the phone automation can use a different trigger, like when the phone starts charging.
 - Opening the popup from a right click uses `chrome.action.openPopup`, which is fairly new in Chrome. If it acts up, a small separate window with the same contents is the fallback.
 - If waiting on `yt-dlp -J` for chapters feels slow, the popup can read them off the YouTube page directly.
 - The helper assumes macOS with Homebrew for now.
