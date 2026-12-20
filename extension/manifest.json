@@ -1,0 +1,26 @@
+{
+  "manifest_version": 3,
+  "name": "YT to Spotify Local",
+  "version": "0.1.0",
+  "description": "Save YouTube audio into your Spotify local files folder, with chapter splitting and an iPhone inbox.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAt7hjj+1R4U5KBpHBaUaozBtbIwHfT1LrASOoIDGWKSpKqb4qlNpbk6oqks988HmNeS2GMKAFPkYOy2FwIIBeY2psEfPHIEwNjxb/wMN+lXlbabGn+HD9ykqcBuyGqJcQLdPe4SW6YtP/OP6lad4KepZtXcErOs8LDkPOBgk9BwsNqYCfbN4oydS0V0METocINoCf0b3VRBXyuan+s/sgss81BFwbYOsPtpXFDL3PG9xXaV4eN+zvbPGt4NK6b44t3ulwUnK4NK2Oj+DAVxmGBkQiUwYTPo6gF6H/+e4UPdbpT5iaQ1ypeUKrv+WleDyB8eeU9BAlo/ag8UXFQbiEnwIDAQAB",
+  "minimum_chrome_version": "127",
+  "permissions": ["nativeMessaging", "contextMenus", "storage", "notifications", "scripting"],
+  "host_permissions": [
+    "https://www.youtube.com/*",
+    "https://m.youtube.com/*",
+    "https://music.youtube.com/*"
+  ],
+  "background": { "service_worker": "background.js", "type": "module" },
+  "action": {
+    "default_title": "Save to Spotify local files",
+    "default_icon": { "16": "icons/icon-16.png", "32": "icons/icon-32.png", "48": "icons/icon-48.png" }
+  },
+  "commands": {
+    "save-current": {
+      "suggested_key": { "default": "Alt+Shift+S", "mac": "Alt+Shift+S" },
+      "description": "Save the video in this tab"
+    }
+  },
+  "icons": { "16": "icons/icon-16.png", "32": "icons/icon-32.png", "48": "icons/icon-48.png", "128": "icons/icon-128.png" }
+}
